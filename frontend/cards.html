@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NeoBank — Мої картки</title>
     <link rel="stylesheet" href="css/style.css">
+   
 </head>
 <body>
     <div class="container">
@@ -20,14 +21,64 @@
 
         <div id="alert-box" class="alert hidden"></div>
 
-        <div class="card">
-            <h2>Модуль Карт та Рахунків (Людина 2)</h2>
-            <p class="muted">Тут буде список віртуальних карт, створення нової картки, зміна лімітів та блокування.</p>
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Загальний баланс</h2>
+                    <span id="cards-count" class="badge verified">Активних карток: 0</span>
+                </div>
+                <div id="summary" class="summary"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="form-title">Нова віртуальна картка</h2>
+                <form id="create-form" onsubmit="handleCreateCard(event)">
+                    <div class="create-row">
+                        <div class="form-group">
+                            <label for="card-type">Платіжна система</label>
+                            <select id="card-type">
+                                <option value="visa">Visa</option>
+                                <option value="mastercard">Mastercard</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="card-currency">Валюта</label>
+                            <select id="card-currency">
+                                <option value="UAH">UAH</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" id="create-btn" class="btn btn-primary full-width">Випустити картку</button>
+                    <p class="muted create-hint">Випущено карток: <span id="cards-limit">0 / 5</span></p>
+                </form>
+            </div>
+        </div>
+
+        <h2 class="section-title">Мої картки</h2>
+        <div id="cards-list" class="cards-grid">
+            <p class="muted">Завантаження…</p>
+        </div>
+    </div>
+
+    <!-- Модальне вікно для поповнення, лімітів і PIN -->
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-box">
+            <div class="card-header">
+                <h2 id="modal-title"></h2>
+                <button type="button" class="btn btn-outline" onclick="closeModal()" aria-label="Закрити">✕</button>
+            </div>
+            <p id="modal-hint" class="muted"></p>
+            <div id="modal-error" class="alert error hidden"></div>
+            <form id="modal-form" onsubmit="handleModalSubmit(event)">
+                <div id="modal-fields"></div>
+                <button type="submit" id="modal-submit" class="btn btn-primary full-width">OK</button>
+            </form>
         </div>
     </div>
 
     <script src="js/api.js"></script>
-    <script>requireAuth();</script>
-    <!-- Людина 2 підключить сюди свій <script src="js/cards.js"></script> -->
+    <script src="js/cards.js"></script>
 </body>
 </html>
