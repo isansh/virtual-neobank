@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.models import card  # noqa: F401
-from app.routers import auth, users, cards
+from app.routers import auth, users, cards, transactions
 from app.core.database import engine, SessionLocal
 from app.core.security import hash_password
 from app.models.user import Base, User
@@ -63,6 +63,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(cards.router)
+app.include_router(transactions.router)
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

@@ -5,7 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NeoBank — Мої картки</title>
     <link rel="stylesheet" href="css/style.css">
-   
+    <style>
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            font: inherit;
+        }
+        .card-number { font-size: 1.1rem; overflow-wrap: anywhere; }
+        .card-details { margin-bottom: 16px; }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -19,64 +31,58 @@
             <button class="btn btn-outline" onclick="logout()">Вийти</button>
         </header>
 
-        <div id="alert-box" class="alert hidden"></div>
+        <div id="alert-box" class="alert hidden" role="status"></div>
 
-        <div class="grid">
-            <div class="card">
-                <div class="card-header">
-                    <h2>Загальний баланс</h2>
-                    <span id="cards-count" class="badge verified">Активних карток: 0</span>
-                </div>
-                <div id="summary" class="summary"></div>
-            </div>
-
-            <div class="card">
-                <h2 class="form-title">Нова віртуальна картка</h2>
-                <form id="create-form" onsubmit="handleCreateCard(event)">
-                    <div class="create-row">
-                        <div class="form-group">
-                            <label for="card-type">Платіжна система</label>
-                            <select id="card-type">
-                                <option value="visa">Visa</option>
-                                <option value="mastercard">Mastercard</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="card-currency">Валюта</label>
-                            <select id="card-currency">
-                                <option value="UAH">UAH</option>
-                                <option value="USD">USD</option>
-                                <option value="EUR">EUR</option>
-                            </select>
-                        </div>
+        <section class="card">
+            <h2>Випустити віртуальну картку</h2>
+            <form id="create-card-form">
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="card-type">Платіжна система</label>
+                        <select id="card-type" name="card_type">
+                            <option value="visa">Visa</option>
+                            <option value="mastercard">Mastercard</option>
+                        </select>
                     </div>
-                    <button type="submit" id="create-btn" class="btn btn-primary full-width">Випустити картку</button>
-                    <p class="muted create-hint">Випущено карток: <span id="cards-limit">0 / 5</span></p>
-                </form>
-            </div>
-        </div>
-
-        <h2 class="section-title">Мої картки</h2>
-        <div id="cards-list" class="cards-grid">
-            <p class="muted">Завантаження…</p>
-        </div>
-    </div>
-
-    <!-- Модальне вікно для поповнення, лімітів і PIN -->
-    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-box">
-            <div class="card-header">
-                <h2 id="modal-title"></h2>
-                <button type="button" class="btn btn-outline" onclick="closeModal()" aria-label="Закрити">✕</button>
-            </div>
-            <p id="modal-hint" class="muted"></p>
-            <div id="modal-error" class="alert error hidden"></div>
-            <form id="modal-form" onsubmit="handleModalSubmit(event)">
-                <div id="modal-fields"></div>
-                <button type="submit" id="modal-submit" class="btn btn-primary full-width">OK</button>
+                    <div class="form-group">
+                        <label for="card-currency">Валюта</label>
+                        <select id="card-currency" name="currency">
+                            <option value="UAH">UAH</option>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" disabled>Випустити картку</button>
             </form>
-        </div>
+        </section>
+
+        <section aria-labelledby="my-cards-heading">
+            <h2 id="my-cards-heading">Мої картки</h2>
+            <p id="cards-status" class="muted" role="status"></p>
+            <div id="cards-list" class="grid"></div>
+        </section>
     </div>
+
+    <template id="card-template">
+        <article class="card">
+            <h3 class="card-title"></h3>
+            <div class="card-details">
+                <p class="muted">Номер картки</p>
+                <p class="card-number"></p>
+                <p class="card-balance"></p>
+            </div>
+            <form>
+                <div class="form-group">
+                    <label>Сума тестового поповнення
+                        <input name="amount" type="number" min="0.01" step="0.01" required>
+                    </label>
+                </div>
+                <button class="btn btn-secondary">Поповнити</button>
+            </form>
+            <p class="muted blocked-card hidden">Картку заблоковано.</p>
+        </article>
+    </template>
 
     <script src="js/api.js"></script>
     <script src="js/cards.js"></script>
