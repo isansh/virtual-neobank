@@ -5,6 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NeoBank — Перекази та історія</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            font: inherit;
+        }
+        .history-table { overflow-x: auto; }
+        .history-table table { width: 100%; border-collapse: collapse; }
+        .history-table th, .history-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            overflow-wrap: anywhere;
+        }
+        .history-table th { white-space: nowrap; }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -18,16 +38,63 @@
             <button class="btn btn-outline" onclick="logout()">Вийти</button>
         </header>
 
-        <div id="alert-box" class="alert hidden"></div>
+        <div id="alert-box" class="alert hidden" role="status"></div>
 
-        <div class="card">
-            <h2>Модуль Транзакцій та Переказів (Людина 3)</h2>
-            <p class="muted">Тут буде форма переказу коштів з картки на картку та таблиця з історією операцій.</p>
-        </div>
+        <section class="card">
+            <h2>Переказ між картками</h2>
+            <form id="transfer-form">
+                <div class="form-group">
+                    <label for="sender-card">Картка відправника</label>
+                    <select id="sender-card" required disabled>
+                        <option value="">Оберіть картку</option>
+                    </select>
+                    <p id="cards-status" class="muted" role="status"></p>
+                </div>
+                <div class="form-group">
+                    <label for="receiver-card">Номер картки отримувача</label>
+                    <input id="receiver-card" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" required>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Сума у валюті картки</label>
+                    <input id="amount" type="number" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Призначення переказу (необов’язково)</label>
+                    <input id="description">
+                </div>
+                <button id="transfer-button" class="btn btn-primary" disabled>Переказати</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Історія транзакцій</h2>
+            <div class="form-group">
+                <label for="history-filter">Тип операції</label>
+                <select id="history-filter">
+                    <option value="all">Усі</option>
+                    <option value="incoming">Вхідні</option>
+                    <option value="outgoing">Вихідні</option>
+                </select>
+            </div>
+            <p id="history-status" class="muted" role="status"></p>
+            <div id="history-table" class="history-table hidden">
+                <table aria-label="Історія транзакцій">
+                    <thead>
+                        <tr>
+                            <th scope="col">Дата</th>
+                            <th scope="col">З картки</th>
+                            <th scope="col">На картку</th>
+                            <th scope="col">Сума</th>
+                            <th scope="col">Призначення</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-rows"></tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
     <script src="js/api.js"></script>
-    <script>requireAuth();</script>
-    <!-- Людина 3 підключить сюди свій <script src="js/transactions.js"></script> -->
+    <script src="js/transactions.js"></script>
 </body>
 </html>
