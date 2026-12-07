@@ -65,6 +65,5 @@ app.include_router(users.router)
 app.include_router(cards.router)
 app.include_router(transactions.router)
 
-@app.get("/")
-def root():
-    return {"message": "Neobank API is running"}
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
