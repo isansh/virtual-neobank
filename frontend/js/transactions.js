@@ -39,7 +39,7 @@ async function loadTransferCards(preselected = "") {
     cardsStatus.textContent = "Завантаження карток…";
     try {
         const userCards = await transactionRequest("/cards/my-cards");
-        cards = new Map(userCards.map(card => [card.card_number, card]));
+        cards = new Map(userCards.map(card => [card.id, card]));
         senderCard.options.length = 1;
 
         for (const card of userCards.filter(card => card.status === "active")) {
@@ -69,12 +69,12 @@ async function loadTransactionHistory() {
 
         const rows = document.createDocumentFragment();
         for (const transaction of transactions) {
-            const card = cards.get(transaction.sender_card_number) ?? cards.get(transaction.receiver_card_number);
+            const card = cards.get(transaction.sender_card_id) ?? cards.get(transaction.receiver_card_id);
             const row = document.createElement("tr");
             const values = [
                 dateFormat.format(new Date(transaction.timestamp)),
-                `•••• ${transaction.sender_card_number.slice(-4)}`,
-                `•••• ${transaction.receiver_card_number.slice(-4)}`,
+                `•••• ${transaction.sender_card_last4}`,
+                `•••• ${transaction.receiver_card_last4}`,
                 formatAmount(transaction.amount, card?.currency),
                 transaction.description
             ];

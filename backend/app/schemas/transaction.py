@@ -19,8 +19,10 @@ class TransactionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    sender_card_number: str
-    receiver_card_number: str
+    sender_card_id: int | None
+    receiver_card_id: int | None
+    sender_card_last4: str
+    receiver_card_last4: str
     amount: float
     description: str
     status: str

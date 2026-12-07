@@ -47,7 +47,7 @@ class TransactionService:
             spent_today = db.scalar(select(
                 func.round(func.coalesce(func.sum(Transaction.amount), 0), 2)
             ).where(
-                Transaction.sender_card_number == sender.card_number,
+                Transaction.sender_card_id == sender.id,
                 Transaction.timestamp >= day_start,
                 Transaction.status == "completed",
             ))
@@ -57,8 +57,10 @@ class TransactionService:
             sender.balance = float(sender_balance - dto.amount)
             receiver.balance = float(Decimal(str(receiver.balance)) + dto.amount)
             transaction = Transaction(
-                sender_card_number=sender.card_number,
-                receiver_card_number=receiver.card_number,
+                sender_card_id=sender.id,
+                receiver_card_id=receiver.id,
+                sender_card_last4=sender.card_number[-4:],
+                receiver_card_last4=receiver.card_number[-4:],
                 amount=float(dto.amount),
                 description=(dto.description or "").strip() or "Переказ з картки на картку",
                 status="completed",
@@ -78,9 +80,9 @@ class TransactionService:
 
     @staticmethod
     def get_user_history(db: Session, user_id: int, tx_type: TransactionType = "all"):
-        card_numbers = select(Card.card_number).where(Card.user_id == user_id)
-        outgoing = Transaction.sender_card_number.in_(card_numbers)
-        incoming = Transaction.receiver_card_number.in_(card_numbers)
+        card_ids = select(Card.id).where(Card.user_id == user_id)
+        outgoing = Transaction.sender_card_id.in_(card_ids)
+        incoming = Transaction.receiver_card_id.in_(card_ids)
         filters = {"all": or_(outgoing, incoming), "incoming": incoming, "outgoing": outgoing}
         return db.scalars(
             select(Transaction)
