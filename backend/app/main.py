@@ -2,10 +2,11 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from app.models import card  # noqa: F401
+from app.routers import auth, users, cards
 from app.core.database import engine, SessionLocal
 from app.core.security import hash_password
 from app.models.user import Base, User
-from app.routers import auth, users
 
 Base.metadata.create_all(bind=engine)
 
@@ -61,6 +62,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(cards.router)
 
 @app.get("/")
 def root():
