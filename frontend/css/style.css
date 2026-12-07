@@ -198,3 +198,143 @@ h3 { font-size: 1rem; margin-bottom: 6px; }
 .alert.success { background: rgba(16, 185, 129, 0.2); border: 1px solid var(--success); color: #6ee7b7; }
 
 .hidden { display: none !important; }
+
+.form-title { margin-bottom: 16px; }
+.section-title { margin: 8px 0 16px; }
+.create-hint { margin: 12px 0 0; }
+
+select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.95rem;
+}
+select:focus { outline: none; border-color: var(--primary); }
+
+.create-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.summary { display: flex; flex-wrap: wrap; gap: 12px; }
+.summary-item {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+}
+.summary-item .muted { margin: 0; font-size: 0.75rem; }
+.summary-item strong { font-size: 1.25rem; }
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+.empty { grid-column: 1 / -1; text-align: center; }
+
+.bank-card-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+.bank-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 170px;
+    padding: 18px;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(135deg, #1d4ed8, #3b82f6 60%, #60a5fa);
+}
+.bank-card.mastercard { background: linear-gradient(135deg, #7c2d12, #ea580c 60%, #f59e0b); }
+.bank-card.is-blocked { filter: grayscale(1); opacity: 0.75; }
+
+.bank-card-top,
+.bank-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.bank-card .brand { font-weight: 700; letter-spacing: 0.08em; }
+.bank-card .badge { background: rgba(0, 0, 0, 0.35); color: #fff; }
+.bank-card-number {
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+.bank-card .label { display: block; font-size: 0.7rem; opacity: 0.85; }
+.bank-card .balance { font-size: 1.35rem; font-weight: 700; }
+.bank-card .currency { font-weight: 600; opacity: 0.9; }
+
+.bank-card-info .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.bank-card-info .row strong { color: var(--text); font-weight: 600; }
+
+.bank-card-info .row.iban { flex-direction: column; gap: 2px; }
+.link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--primary);
+    font: inherit;
+    font-size: 0.8rem;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.link-btn:hover { text-decoration: underline; }
+
+.bank-card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(2, 6, 23, 0.7);
+}
+.modal-box {
+    width: 100%;
+    max-width: 400px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+}
+.modal-box .alert { margin-bottom: 16px; }
+
+@media (max-width: 480px) {
+    .create-row { grid-template-columns: 1fr; }
+    .cards-grid { grid-template-columns: 1fr; }
+}
