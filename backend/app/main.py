@@ -1,7 +1,9 @@
+from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from app.models import card  # noqa: F401
 from app.routers import auth, users, cards, transactions
 from app.core.database import engine, SessionLocal

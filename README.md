@@ -72,17 +72,23 @@
 
 Як я почала з цим роботу
 клонуємо репозиторій, створюємо собі гілочку
+```bash
 git clone https://github.com/isansh/virtual-neobank.git
 git checkout -b feature/auth-and-user-profile
+```
 
 далі пайтон в бекенді
+```bash
 cd backend
- python -m venv venv
- venv\Scripts\activate
- pip install -r requirements.txt
- ![[attachments/Pasted image 20261125124604.png]]
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+```
 запуск свагера
+```bash
 uvicorn app.main:app --reload
+```
 
 ![[photo_2026-11-25_12-47-29.jpg]]
 ![[2.jpg]]
