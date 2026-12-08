@@ -17,8 +17,6 @@ class TransactionService:
         if dto.sender_card_number == dto.receiver_card_number:
             raise HTTPException(status_code=400, detail="Неможливо переказати кошти на ту саму картку")
 
-        # End the authentication read transaction and acquire SQLite's write lock
-        # before reading balances and daily spending.
         db.rollback()
         try:
             db.execute(text("BEGIN IMMEDIATE"))
@@ -53,6 +51,18 @@ class TransactionService:
             ))
             if Decimal(str(spent_today)) + dto.amount > Decimal(str(sender.daily_limit)):
                 raise HTTPException(status_code=400, detail="Перевищено добовий ліміт картки")
+
+            month_start = day_start.replace(day=1)
+            spent_this_month = db.scalar(select(
+                func.round(func.coalesce(func.sum(Transaction.amount), 0), 2)
+            ).where(
+                Transaction.sender_card_id == sender.id,
+                Transaction.timestamp >= month_start,
+                Transaction.timestamp <= now,
+                Transaction.status == "completed",
+            ))
+            if Decimal(str(spent_this_month)) + dto.amount > Decimal(str(sender.monthly_limit)):
+                raise HTTPException(status_code=400, detail="Перевищено місячний ліміт картки")
 
             sender.balance = float(sender_balance - dto.amount)
             receiver.balance = float(Decimal(str(receiver.balance)) + dto.amount)
