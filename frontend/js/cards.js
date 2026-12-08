@@ -4,13 +4,13 @@ const cardsList = document.getElementById("cards-list");
 const cardTemplate = document.getElementById("card-template");
 
 async function requestCards(path, payload) {
-    const options = { headers: getAuthHeaders() };
+    const options = {};
     if (payload !== undefined) {
         options.method = "POST";
         options.body = JSON.stringify(payload);
     }
 
-    const response = await fetch(`${API_URL}/cards${path}`, options);
+    const response = await authFetch(`/cards${path}`, options);
     const data = await response.json();
     if (!response.ok) {
         throw new Error(extractErrorMessage(data, "Не вдалося виконати операцію з карткою."));

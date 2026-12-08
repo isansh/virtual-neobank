@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -6,6 +8,7 @@ from app.core.database import get_db
 from app.core.security import hash_password
 from app.models.user import User
 from app.models.card import Card
+from app.models.transaction import Transaction
 from app.schemas.card import (
     CardCreate, CardOut, CardLimitsUpdate, CardPinSet, TopUp, BalanceSummary
 )
@@ -152,10 +155,26 @@ def topup_card(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    card = get_user_card_or_404(card_id, current_user, db)
-    if card.status != "active":
-        raise HTTPException(status_code=400, detail="Картка заблокована")
-    card.balance += data.amount
-    db.commit()
-    db.refresh(card)
+    db.rollback()
+    try:
+        db.execute(text("BEGIN IMMEDIATE"))
+        card = get_user_card_or_404(card_id, current_user, db)
+        if card.status != "active":
+            raise HTTPException(status_code=400, detail="Картка заблокована")
+        card.balance += data.amount
+        db.add(Transaction(
+            receiver_card_id=card.id,
+            sender_card_last4="",
+            receiver_card_last4=card.card_number[-4:],
+            amount=data.amount,
+            description="Тестове поповнення",
+            status="completed",
+        ))
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Не вдалося поповнити картку") from exc
+    except HTTPException:
+        db.rollback()
+        raise
     return card
