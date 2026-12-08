@@ -15,10 +15,7 @@ let cards = new Map();
 let historyRequest = 0;
 
 async function transactionRequest(path, options = {}) {
-    const response = await fetch(`${API_URL}${path}`, {
-        ...options,
-        headers: getAuthHeaders()
-    });
+    const response = await authFetch(path, options);
     const data = await response.json();
     if (!response.ok) {
         throw new Error(extractErrorMessage(data, "Не вдалося виконати запит"));
@@ -73,7 +70,7 @@ async function loadTransactionHistory() {
             const row = document.createElement("tr");
             const values = [
                 dateFormat.format(new Date(transaction.timestamp)),
-                `•••• ${transaction.sender_card_last4}`,
+                transaction.sender_card_last4 ? `•••• ${transaction.sender_card_last4}` : "—",
                 `•••• ${transaction.receiver_card_last4}`,
                 formatAmount(transaction.amount, card?.currency),
                 transaction.description

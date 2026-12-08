@@ -3,14 +3,12 @@ document.addEventListener("DOMContentLoaded", loadProfile);
 
 async function loadProfile() {
     try {
-        const res = await fetch(`${API_URL}/users/me`, {
-            headers: getAuthHeaders()
-        });
+        const res = await authFetch("/users/me");
+        const user = await res.json();
         if (!res.ok) {
-            logout();
+            showAlert(extractErrorMessage(user, "Не вдалося завантажити профіль"), "error");
             return;
         }
-        const user = await res.json();
 
         document.getElementById("prof-email").value = user.email;
         document.getElementById("prof-name").value = user.full_name;
@@ -41,9 +39,8 @@ async function handleUpdateProfile(e) {
     };
 
     try {
-        const res = await fetch(`${API_URL}/users/me`, {
+        const res = await authFetch("/users/me", {
             method: "PUT",
-            headers: getAuthHeaders(),
             body: JSON.stringify(payload)
         });
         const data = await res.json();
@@ -64,9 +61,8 @@ async function handleChangePassword(e) {
     };
 
     try {
-        const res = await fetch(`${API_URL}/users/change-password`, {
+        const res = await authFetch("/users/change-password", {
             method: "POST",
-            headers: getAuthHeaders(),
             body: JSON.stringify(payload)
         });
         const data = await res.json();
@@ -83,9 +79,8 @@ async function handleDeactivate() {
     if (!confirm("Ви впевнені, що хочете заблокувати акаунт? Увійти знову буде неможливо.")) return;
     
     try {
-        const res = await fetch(`${API_URL}/users/deactivate`, {
-            method: "POST",
-            headers: getAuthHeaders()
+        const res = await authFetch("/users/deactivate", {
+            method: "POST"
         });
         if (res.ok) {
             alert("Акаунт заблоковано.");

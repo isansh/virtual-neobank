@@ -4,10 +4,10 @@ function getToken() {
     return localStorage.getItem("token");
 }
 
-function getAuthHeaders() {
+function getAuthHeaders(token = getToken()) {
     return {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${getToken()}`
+        "Authorization": `Bearer ${token}`
     };
 }
 
@@ -15,6 +15,29 @@ function requireAuth() {
     if (!getToken()) {
         window.location.href = "index.html";
     }
+}
+
+async function authFetch(path, options = {}) {
+    const token = getToken();
+    const message = "Сеанс завершився. Увійдіть у систему знову.";
+    if (!token) {
+        requireAuth();
+        throw new Error(message);
+    }
+
+    const response = await fetch(`${API_URL}${path}`, {
+        ...options,
+        headers: getAuthHeaders(token)
+    });
+    if (response.status === 401) {
+        if (getToken() === token) {
+            localStorage.removeItem("token");
+            window.alert(message);
+            window.location.replace("index.html");
+        }
+        throw new Error(message);
+    }
+    return response;
 }
 
 async function logout() {
